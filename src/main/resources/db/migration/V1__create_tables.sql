@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS user(
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(105) NOT NULL,
+    email VARCHAR(155) NOT NULL UNIQUE,
+    password VARCHAR(290) NOT NULL,
+    isActive TINYINT(1) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sell(
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    total_value DECIMAL(10,2) NOT NULL,
+    costumer_id BIGINT NOT NULL,
+    CONSTRAINT fk_costumer FOREIGN KEY(costumer_id)
+        REFERENCES user(id)
+);
+
