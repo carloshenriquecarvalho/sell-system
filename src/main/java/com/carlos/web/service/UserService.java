@@ -1,0 +1,40 @@
+package com.carlos.web.service;
+
+import com.carlos.web.config.Encrypting;
+import com.carlos.web.dto.UserRequestDTO;
+import com.carlos.web.model.User;
+import com.carlos.web.repository.UserRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class UserService {
+    private UserRepository userRepository;
+    private Encrypting encrypting;
+
+    public UserService(UserRepository userRepository, Encrypting encrypting){
+        this.userRepository = userRepository;
+        this.encrypting = encrypting;
+    }
+
+    public User createNewUser(String name, String email, String password){
+
+        User user = new User();
+        user.setName(name);
+        user.setEmail(email);
+        user.setPassword(encrypting.encrypt(password));
+        user.setIsActive(true);
+
+        return userRepository.save(user);
+    }
+
+    public List<User> findAll(){
+        return this.userRepository.findAll();
+    }
+
+    public User findByEmail(String email){
+        return this.userRepository.findByEmail(email).orElseThrow();
+    }
+
+}

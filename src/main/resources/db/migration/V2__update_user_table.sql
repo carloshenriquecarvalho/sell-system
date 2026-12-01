@@ -1,0 +1,1 @@
+ALTER TABLE user RENAME COLUMN isActive TO is_active;
