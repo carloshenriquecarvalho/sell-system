@@ -1,6 +1,7 @@
 package com.carlos.web.service;
 
 import com.carlos.web.config.Encrypting;
+import com.carlos.web.config.Token;
 import com.carlos.web.dto.UserRequestDTO;
 import com.carlos.web.model.User;
 import com.carlos.web.repository.UserRepository;
@@ -10,12 +11,14 @@ import java.util.List;
 
 @Service
 public class UserService {
-    private UserRepository userRepository;
-    private Encrypting encrypting;
+    private final UserRepository userRepository;
+    private final Encrypting encrypting;
+    private final Token tokenService;
 
-    public UserService(UserRepository userRepository, Encrypting encrypting){
+    public UserService(UserRepository userRepository, Encrypting encrypting, Token tokenService){
         this.userRepository = userRepository;
         this.encrypting = encrypting;
+        this.tokenService = tokenService;
     }
 
     public User createNewUser(String name, String email, String password){
@@ -35,6 +38,18 @@ public class UserService {
 
     public User findByEmail(String email){
         return this.userRepository.findByEmail(email).orElseThrow();
+    }
+
+    public String login(String email, String password){
+        User existingUser = this.userRepository.findByEmail(email).orElseThrow();
+        if (!encrypting.verify(password, existingUser.getPassword())){
+            throw new RuntimeException("Senha incorreta");
+        } else {
+            String token = tokenService.generateToken(existingUser.getEmail());
+            existingUser.setToken(token);
+            this.userRepository.save(existingUser);
+            return existingUser.getToken();
+        }
     }
 
 }

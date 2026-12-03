@@ -29,6 +29,9 @@ public class User {
     @Column(name = "isActive")
     private Boolean isActive;
 
+    @Column(name = "token")
+    private String token;
+
     @OneToMany(mappedBy = "costumer", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<Sell> sells;
 
